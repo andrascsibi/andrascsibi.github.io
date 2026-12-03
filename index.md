@@ -9,7 +9,7 @@ Voltam már karatés, villamosmérnök, játékfejlesztő, kettlebell instruktor
 
 Néha írok is.
 
-## Blog
+## Klódesszék
 
 Újabban az AI-pszichózis határán táncolva Claude-dal vitatkozom. A főszöveget hagyományos kézműves módszerekkel gépelem, a lektorálásban és a szerkesztésben Claude segít.
 
