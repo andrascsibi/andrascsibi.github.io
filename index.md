@@ -11,6 +11,8 @@ Néha írok is.
 
 ## Blog
 
+Újabban az AI-pszichózis határán táncolva Claude-dal vitatkozom. A főszöveget hagyományos kézműves módszerekkel gépelem, a lektorálásban és a szerkesztésben Claude segít.
+
 {% for post in site.posts -%}
 - [{{ post.title }}]({{ post.url | relative_url }}) <small>{{ post.date | date: "%Y. %m. %d." }}</small>
 {% endfor %}
