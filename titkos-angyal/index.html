@@ -96,6 +96,9 @@ body.hideB .secB{filter:blur(7px);user-select:none}
 .bar .grp{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .bar .toggle{background:transparent;color:#fff;border-color:#64708a;font-size:14px}
 .bar .toggle.on{background:var(--tram);color:var(--ink);border-color:var(--tram)}
+.credit{text-align:center;color:var(--muted);font-size:14px;margin:32px 0 0}
+.credit a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--tram)}
+.credit a:hover{border-bottom-width:2px}
 @media(max-width:860px){
   .cols{grid-template-columns:1fr}
   .intro{grid-template-columns:1fr}
@@ -300,6 +303,8 @@ body.hideB .secB{filter:blur(7px);user-select:none}
       <br><b>Még egy apróság:</b> ha minden betűt ugyanazzal a kulccsal titkosítunk, akkor az egyforma betűkből egyforma számok lesznek (pl. „anna”). Egy okos kém ebből már sejthet valamit. Ezért jó a „haladó” kulcs a 6. lépésben.
     </div>
   </section>
+
+  <footer class="credit">Készítette <a href="https://andras.csibi.hu/">Csibi András</a> és Claude</footer>
 </div>
 
 <div class="bar"><div class="in">
