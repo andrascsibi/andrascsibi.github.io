@@ -96,6 +96,8 @@ body.hideB .secB{filter:blur(7px);user-select:none}
 .bar .grp{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .bar .toggle{background:transparent;color:#fff;border-color:#64708a;font-size:14px}
 .bar .toggle.on{background:var(--tram);color:var(--ink);border-color:var(--tram)}
+.formula{background:#fff;border-radius:10px;padding:6px 10px;margin:6px 0;font-size:15px;line-height:1.7;overflow-wrap:anywhere}
+.formula sup{font-size:11px}
 .credit{text-align:center;color:var(--muted);font-size:14px;margin:32px 0 0}
 .credit a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--tram)}
 .credit a:hover{border-bottom-width:2px}
@@ -170,6 +172,8 @@ body.hideB .secB{filter:blur(7px);user-select:none}
     <div class="cols">
       <div class="col kid"><span class="tag">🧒 fiú</span>
         <div class="note">3-mal szorzok <b class="secA" id="cntA"></b>-szor:</div>
+        <div class="formula mono secA" id="fA"></div>
+        <div class="small">Lépésenként, mod 31:</div>
         <div class="chain secA" id="chainA"></div>
         <div class="result">A nyilvános számom: <b id="resA"></b></div>
       </div>
@@ -179,10 +183,13 @@ body.hideB .secB{filter:blur(7px);user-select:none}
       </div>
       <div class="col dad"><span class="tag">👨 apa</span>
         <div class="note">3-mal szorzok <b class="secB" id="cntB"></b>-szer:</div>
+        <div class="formula mono secB" id="fB"></div>
+        <div class="small">Lépésenként, mod 31:</div>
         <div class="chain secB" id="chainB"></div>
         <div class="result">A nyilvános számom: <b id="resB"></b></div>
       </div>
     </div>
+    <div class="explain" id="clockNote"></div>
   </section>
 
   <!-- 4 -->
@@ -209,6 +216,8 @@ body.hideB .secB{filter:blur(7px);user-select:none}
     <div class="cols">
       <div class="col kid"><span class="tag">🧒 fiú</span>
         <div class="note">Apa számával (<b id="kB"></b>) szorzok <b class="secA" id="cntA2"></b>-szor:</div>
+        <div class="formula mono secA" id="fSA"></div>
+        <div class="small">Lépésenként, mod 31:</div>
         <div class="chain secA" id="chainSA"></div>
         <div class="result">Közös titok: <b class="secA" id="sA"></b></div>
         <div class="secA" id="handSA"></div>
@@ -220,6 +229,8 @@ body.hideB .secB{filter:blur(7px);user-select:none}
       </div>
       <div class="col dad"><span class="tag">👨 apa</span>
         <div class="note">A fiam számával (<b id="kA"></b>) szorzok <b class="secB" id="cntB2"></b>-szer:</div>
+        <div class="formula mono secB" id="fSB"></div>
+        <div class="small">Lépésenként, mod 31:</div>
         <div class="chain secB" id="chainSB"></div>
         <div class="result">Közös titok: <b class="secB" id="sB"></b></div>
         <div class="secB" id="handSB"></div>
@@ -387,6 +398,16 @@ function update() {
 
   ['sayA1', 'hearA', 'spyA', 'spyA2', 'kA'].forEach(id => $(id).textContent = d.A);
   ['sayB1', 'hearB', 'spyB', 'spyB2', 'kB'].forEach(id => $(id).textContent = d.B);
+
+  // képletek: 3·3·…·3 = 3^a, illetve (3^b)·(3^b)·… = (3^b)^a = 3^(b·a)
+  const sa = `<span class="secA">${d.a}</span>`, sb = `<span class="secB">${d.b}</span>`;
+  const rep = (t, n) => Array(n).fill(t).join('·');
+  $('fA').innerHTML = `${rep('3', d.a)} = 3<sup>${d.a}</sup>`;
+  $('fB').innerHTML = `${rep('3', d.b)} = 3<sup>${d.b}</sup>`;
+  $('fSA').innerHTML = `${rep(`3<sup>${sb}</sup>`, d.a)} = (3<sup>${sb}</sup>)<sup>${d.a}</sup> = 3<sup>${sb}·${d.a}</sup>`;
+  $('fSB').innerHTML = `${rep(`3<sup>${sa}</sup>`, d.b)} = (3<sup>${sa}</sup>)<sup>${d.b}</sup> = 3<sup>${sa}·${d.b}</sup>`;
+  const X = 3 ** d.a, laps = Math.floor(X / P);
+  $('clockNote').innerHTML = `<b>Miért nem tudják a kémek visszaszámolni a titkos számot?</b> Mod nélkül könnyű lenne: <span class="mono secA">3<sup>${d.a}</sup> = ${X}</span>, és ebből bárki kiszámolja, hányszor szoroztunk 3-mal. De a 31 órás órán ez így néz ki: <span class="mono secA">${X} = ${laps}·31 + ${d.A}</span>. A kémek csak azt hallják, hol áll a mutató (<b>${d.A}</b>). Azt, hogy hányszor ment körbe (<b class="secA">${laps}</b>), <b>a mod elrejti</b>. Visszafelé nincs képlet, csak próbálgatás (lásd a 8. lépést).`;
 
   $('cntA2').textContent = d.a; $('cntB2').textContent = d.b;
   $('chainSA').innerHTML = chainHTML(d.csa, d.B); $('chainSB').innerHTML = chainHTML(d.csb, d.A);
