@@ -79,7 +79,7 @@ button.primary:hover{background:#2f3a52}
 .nums{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .nums span{background:#fff;border:2px solid var(--spy);color:var(--spy);font-weight:800;font-size:22px;border-radius:10px;padding:2px 10px;min-width:44px;text-align:center}
 .word{font-size:30px;font-weight:800;letter-spacing:4px;margin-top:8px}
-.brute{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0}
+.brute{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0}
 .brute div{background:#fff;border-radius:6px;padding:2px 4px;font-size:12px;text-align:center;border:1px solid #d9d2ee}
 .brute div.hit{background:var(--spy);color:#fff;font-weight:800}
 .xortable{border-collapse:collapse;font-size:13px;margin:6px 0}
@@ -146,11 +146,11 @@ body.hideB .secB{filter:blur(7px);user-select:none}
 
   <!-- 2 -->
   <section class="step" data-step="2">
-    <div class="step-head"><div class="num">2</div><div><h2>Mindketten gondolunk egy titkos számra</h2><div class="sub">1 és 16 között – és SENKINEK nem mondjuk el</div></div></div>
+    <div class="step-head"><div class="num">2</div><div><h2>Mindketten gondolunk egy titkos számra</h2><div class="sub">1 és 10 között – és SENKINEK nem mondjuk el</div></div></div>
     <div class="cols">
       <div class="col kid"><span class="tag">🧒 fiú</span>
         <div class="row"><label for="a">Az én titkos számom (<b>a</b>):</label></div>
-        <div class="row" style="margin-top:6px"><input id="a" type="number" min="1" max="16" value="7"><button data-dice="a">🎲 dobj</button></div>
+        <div class="row" style="margin-top:6px"><input id="a" type="number" min="1" max="10" value="7"><button data-dice="a">🎲 dobj</button></div>
         <div class="result">a = <b class="secA" id="showA"></b></div>
       </div>
       <div class="col spy"><span class="tag">🕵️ villamos</span>
@@ -159,7 +159,7 @@ body.hideB .secB{filter:blur(7px);user-select:none}
       </div>
       <div class="col dad"><span class="tag">👨 apa</span>
         <div class="row"><label for="b">Az én titkos számom (<b>b</b>):</label></div>
-        <div class="row" style="margin-top:6px"><input id="b" type="number" min="1" max="16" value="11"><button data-dice="b">🎲 dobj</button></div>
+        <div class="row" style="margin-top:6px"><input id="b" type="number" min="1" max="10" value="4"><button data-dice="b">🎲 dobj</button></div>
         <div class="result">b = <b class="secB" id="showB"></b></div>
       </div>
     </div>
@@ -171,7 +171,7 @@ body.hideB .secB{filter:blur(7px);user-select:none}
     <div class="step-head"><div class="num">3</div><div><h2>Fejben kiszámoljuk a nyilvános számunkat</h2><div class="sub">1-ből indulunk, és annyiszor szorzunk 3-mal, amennyi a titkos számunk. Minden lépés után mod 31.</div></div></div>
     <div class="cols">
       <div class="col kid"><span class="tag">🧒 fiú</span>
-        <div class="note">3-mal szorzok <b class="secA" id="cntA"></b>-szor:</div>
+        <div class="note">3-mal szorzok <b class="secA" id="cntA"></b><span class="secA" id="cntAx"></span>:</div>
         <div class="formula mono secA" id="fA"></div>
         <div class="small">Lépésenként, mod 31:</div>
         <div class="chain secA" id="chainA"></div>
@@ -182,7 +182,7 @@ body.hideB .secB{filter:blur(7px);user-select:none}
         <div class="small" style="margin-top:8px">Matekos nyelven: <span class="mono">A = 3<sup>a</sup> mod 31</span>, <span class="mono">B = 3<sup>b</sup> mod 31</span>.</div>
       </div>
       <div class="col dad"><span class="tag">👨 apa</span>
-        <div class="note">3-mal szorzok <b class="secB" id="cntB"></b>-szer:</div>
+        <div class="note">3-mal szorzok <b class="secB" id="cntB"></b><span class="secB" id="cntBx"></span>:</div>
         <div class="formula mono secB" id="fB"></div>
         <div class="small">Lépésenként, mod 31:</div>
         <div class="chain secB" id="chainB"></div>
@@ -215,7 +215,7 @@ body.hideB .secB{filter:blur(7px);user-select:none}
     <div class="step-head"><div class="num">5</div><div><h2>Fejben kiszámoljuk a közös titkot</h2><div class="sub">Ugyanaz a játék, csak most a MÁSIK ember számával szorzunk, és megint annyiszor, amennyi a saját titkos számunk</div></div></div>
     <div class="cols">
       <div class="col kid"><span class="tag">🧒 fiú</span>
-        <div class="note">Apa számával (<b id="kB"></b>) szorzok <b class="secA" id="cntA2"></b>-szor:</div>
+        <div class="note">Apa számával (<b id="kB"></b>) szorzok <b class="secA" id="cntA2"></b><span class="secA" id="cntA2x"></span>:</div>
         <div class="formula mono secA" id="fSA"></div>
         <div class="small">Lépésenként, mod 31:</div>
         <div class="chain secA" id="chainSA"></div>
@@ -228,7 +228,7 @@ body.hideB .secB{filter:blur(7px);user-select:none}
         <div class="small" style="margin-top:6px">A kémek tudják A-t és B-t, de az a-t és a b-t nem. Enélkül nem tudják, hányszor kellene szorozni.</div>
       </div>
       <div class="col dad"><span class="tag">👨 apa</span>
-        <div class="note">A fiam számával (<b id="kA"></b>) szorzok <b class="secB" id="cntB2"></b>-szer:</div>
+        <div class="note">A fiam számával (<b id="kA"></b>) szorzok <b class="secB" id="cntB2"></b><span class="secB" id="cntB2x"></span>:</div>
         <div class="formula mono secB" id="fSB"></div>
         <div class="small">Lépésenként, mod 31:</div>
         <div class="chain secB" id="chainSB"></div>
@@ -310,7 +310,7 @@ body.hideB .secB{filter:blur(7px);user-select:none}
       </div>
     </div>
     <div class="explain">
-      <b>Az őszinte rész:</b> ilyen kicsi számokkal egy türelmes kém az összes lehetőséget végigpróbálhatja, hiszen csak 16 van. A trükk lényege, hogy <b>előre</b> könnyű kiszámolni (szorozgatni), <b>visszafelé</b> viszont nincs ismert gyors módszer (ez a „diszkrét logaritmus”), csak a próbálgatás. A valóságban, például amikor a telefon egy weboldalhoz csatlakozik, a 31 helyett több száz számjegyű számot használnak. Ott a próbálgatás tovább tartana, mint amióta a világegyetem létezik.
+      <b>Az őszinte rész:</b> ilyen kicsi számokkal egy türelmes kém az összes lehetőséget végigpróbálhatja, hiszen csak 10 van. A trükk lényege, hogy <b>előre</b> könnyű kiszámolni (szorozgatni), <b>visszafelé</b> viszont nincs ismert gyors módszer (ez a „diszkrét logaritmus”), csak a próbálgatás. A valóságban, például amikor a telefon egy weboldalhoz csatlakozik, a 31 helyett több száz számjegyű számot használnak. Ott a próbálgatás tovább tartana, mint amióta a világegyetem létezik.
       <br><b>Még egy apróság:</b> ha minden betűt ugyanazzal a kulccsal titkosítunk, akkor az egyforma betűkből egyforma számok lesznek (pl. „anna”). Egy okos kém ebből már sejthet valamit. Ezért jó a „haladó” kulcs a 6. lépésben.
     </div>
   </section>
@@ -365,7 +365,7 @@ function chainHTML(c, base) {
   }).join('');
 }
 
-function clamp(v) { v = parseInt(v, 10); if (isNaN(v)) v = 1; return Math.min(16, Math.max(1, v)); }
+function clamp(v) { v = parseInt(v, 10); if (isNaN(v)) v = 1; return Math.min(10, Math.max(1, v)); }
 
 function clean(s) {
   return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
@@ -409,6 +409,9 @@ function update() {
   const X = 3 ** d.a, laps = Math.floor(X / P);
   $('clockNote').innerHTML = `<b>Miért nem tudják a kémek visszaszámolni a titkos számot?</b> Mod nélkül könnyű lenne: <span class="mono secA">3<sup>${d.a}</sup> = ${X}</span>, és ebből bárki kiszámolja, hányszor szoroztunk 3-mal. De a 31 órás órán ez így néz ki: <span class="mono secA">${X} = ${laps}·31 + ${d.A}</span>. A kémek csak azt hallják, hol áll a mutató (<b>${d.A}</b>). Azt, hogy hányszor ment körbe (<b class="secA">${laps}</b>), <b>a mod elrejti</b>. Visszafelé nincs képlet, csak próbálgatás (lásd a 8. lépést).`;
 
+  const x = n => ({ 3: 'szor', 5: 'ször', 6: 'szor', 8: 'szor' })[n] || 'szer';
+  ['cntA', 'cntA2'].forEach(id => $(id + 'x').textContent = '-' + x(d.a));
+  ['cntB', 'cntB2'].forEach(id => $(id + 'x').textContent = '-' + x(d.b));
   $('cntA2').textContent = d.a; $('cntB2').textContent = d.b;
   $('chainSA').innerHTML = chainHTML(d.csa, d.B); $('chainSB').innerHTML = chainHTML(d.csb, d.A);
   $('sA').textContent = d.s; $('sB').textContent = d.s2;
@@ -461,7 +464,7 @@ function update() {
 function renderBrute(d, cipher, rolling) {
   let html = `<div class="small" style="margin-top:8px">„Hányszor kell a 3-at szorozni, hogy <b>${d.A}</b> jöjjön ki?” Próbáljuk végig:</div><div class="brute">`;
   let v = 1, found = null;
-  for (let x = 1; x <= 16; x++) {
+  for (let x = 1; x <= 10; x++) {
     v = (v * G) % P;
     const hit = v === d.A; if (hit && found === null) found = x;
     html += `<div class="${hit ? 'hit' : ''}">3<sup>${x}</sup>→${v}</div>`;
@@ -470,8 +473,8 @@ function renderBrute(d, cipher, rolling) {
   if (found !== null) {
     const s = chain(d.B, found).v, ks = keys(s, cipher.length, rolling);
     const w = cipher.map((c, i) => letter(c ^ ks[i])).join('');
-    html += `<div class="note">Megvan: a = <b>${found}</b>. Akkor a közös titok ${d.B}-at ${found}-szor szorozva: <b>${s}</b>.<br>Az üzenet: <b>${w.toUpperCase()}</b> 😱</div>
-    <div class="small" style="margin-top:6px">…de csak azért, mert 16 lehetőség van. Több száz jegyű számoknál ez reménytelen.</div>`;
+    html += `<div class="note">Megvan: a = <b>${found}</b>. Akkor a közös titok: apa számát (${d.B}) ${found}-${({3:'szor',5:'ször',6:'szor',8:'szor'})[found]||'szer'} szorozva: <b>${s}</b>.<br>Az üzenet: <b>${w.toUpperCase()}</b> 😱</div>
+    <div class="small" style="margin-top:6px">…de csak azért, mert csak 10 lehetőség van. Több száz jegyű számoknál ez reménytelen.</div>`;
   }
   $('brute').innerHTML = html;
 }
@@ -504,7 +507,7 @@ $('all').onclick = () => go(LAST, false);
 $('a').addEventListener('change', () => { $('a').value = clamp($('a').value); update(); });
 $('b').addEventListener('change', () => { $('b').value = clamp($('b').value); update(); });
 document.querySelectorAll('[data-dice]').forEach(btn => btn.onclick = () => {
-  $(btn.dataset.dice).value = 1 + Math.floor(Math.random() * 16); update();
+  $(btn.dataset.dice).value = 1 + Math.floor(Math.random() * 10); update();
 });
 $('name').addEventListener('input', () => { state.heardEdited = false; update(); });
 $('rolling').addEventListener('change', update);
