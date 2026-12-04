@@ -27,6 +27,7 @@ Néha írok is.
 
 - [Vándor](/vandor/) – minden vasárnap kirándulni megyek a családommal a Budai-hegységben. A Vándor app gondoskodik arról, hogy mindig járatlan utat találjunk.
 - [Titkos angyal a villamoson](/titkos-angyal/) – Diffie–Hellman-kulcscsere fejben, okos kémgyerekeknek: hogyan súgd meg apának, kit húztál, ha a villamoson mindenki hallgatózik.
+- [Rizikó csataszimulátor](/riziko/) – hány kockával érdemes védekezni? A gép tízezerszer lejátssza ugyanazt a csatát, és megmutatja, milyen gyakran ki nyer.
 
 ## Web3
 
