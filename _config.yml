@@ -13,3 +13,4 @@ exclude:
 # Same-domain project pages (other repos) that open in a new tab
 new_tab_paths:
   - /vandor/
+  - /titkos-angyal/

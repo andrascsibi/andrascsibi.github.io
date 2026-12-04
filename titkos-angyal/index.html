@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Titkos angyal a villamoson – Diffie–Hellman fejben</title>
+<style>
+:root{
+  --tram:#f2c200; --ink:#1d2433; --paper:#fffdf6; --line:#e8e1c8; --muted:#6b7280;
+  --kid:#0f8b8d; --kid-bg:#e6f5f5;
+  --dad:#c8414f; --dad-bg:#fcebee;
+  --spy:#5b4b8a; --spy-bg:#efebf8;
+  --key:#c98a00;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);line-height:1.45}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+header{background:var(--tram);border-bottom:6px solid var(--ink);padding:22px 16px 18px}
+header .in{max-width:1180px;margin:0 auto}
+header h1{margin:0;font-size:clamp(24px,4vw,38px);letter-spacing:-.5px}
+header p{margin:6px 0 0;max-width:760px}
+.tramline{height:10px;background:repeating-linear-gradient(90deg,var(--ink) 0 26px,transparent 26px 40px);opacity:.15}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 140px}
+.intro{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 6px}
+.intro div{padding:10px 12px;border-radius:12px;font-size:14px}
+.intro .k{background:var(--kid-bg);border-left:5px solid var(--kid)}
+.intro .s{background:var(--spy-bg);border-left:5px solid var(--spy)}
+.intro .d{background:var(--dad-bg);border-left:5px solid var(--dad)}
+.step{margin:22px 0;border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.03);transition:opacity .3s}
+.step.hidden{display:none}
+.step.current{box-shadow:0 0 0 3px var(--tram)}
+.step-head{display:flex;gap:12px;align-items:center;padding:12px 16px;background:#fff8d9;border-bottom:1px solid var(--line)}
+.step-head h2{margin:0;font-size:19px}
+.step-head .sub{color:var(--muted);font-size:14px}
+.num{flex:0 0 32px;height:32px;border-radius:50%;background:var(--ink);color:var(--tram);display:grid;place-items:center;font-weight:800}
+.cols{display:grid;grid-template-columns:1fr 1fr 1fr}
+.col{padding:14px 16px;min-width:0}
+.col.kid{background:var(--kid-bg)} .col.spy{background:var(--spy-bg)} .col.dad{background:var(--dad-bg)}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;margin-bottom:6px;opacity:.85}
+.kid .tag{color:var(--kid)} .spy .tag{color:var(--spy)} .dad .tag{color:var(--dad)}
+.note{font-size:14px;color:#374151}
+.small{font-size:13px;color:var(--muted)}
+.big{font-size:30px;font-weight:800}
+.say{background:#fff;border-radius:12px;padding:8px 12px;margin:6px 0;border:2px dashed var(--spy);font-weight:600}
+.say .q{font-size:22px}
+input[type=number],input[type=text]{font:inherit;font-size:20px;padding:6px 10px;border-radius:10px;border:2px solid #cfd6dd;width:100%;max-width:240px;background:#fff}
+input[type=number]{max-width:90px;text-align:center;font-weight:700}
+button{font:inherit;cursor:pointer;border-radius:10px;border:2px solid var(--ink);background:#fff;padding:6px 12px;font-weight:600}
+button:hover{background:#fff4c2}
+button.primary{background:var(--ink);color:var(--tram)}
+button.primary:hover{background:#2f3a52}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chain{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.chip{background:#fff;border:1px solid #d7dde3;border-radius:8px;padding:3px 7px;font-size:13px;white-space:nowrap}
+.chip i{font-style:normal;color:var(--muted);font-size:11px;margin-right:3px}
+.chip .r{font-weight:800}
+.chip small{color:var(--muted)}
+.result{font-size:16px;margin-top:6px}
+.result b{font-size:26px}
+.ok{color:#15803d;font-weight:700}
+.warn{background:#fff3cd;border:1px solid #e6c45a;border-radius:10px;padding:8px 10px;font-size:14px;margin-top:8px}
+.explain{background:#fffbe8;border-top:1px solid var(--line);padding:12px 16px;font-size:14px}
+.explain b{color:var(--ink)}
+/* kéz */
+.hand{display:inline-flex;align-items:flex-end;gap:3px;padding:2px 3px;vertical-align:middle}
+.fw{display:flex;flex-direction:column;align-items:center;gap:1px}
+.f{width:10px;border-radius:6px 6px 3px 3px;transition:height .25s}
+.f.up{height:34px;background:currentColor}
+.f.dn{height:10px;background:#d4d4d4}
+.fl{font-size:8px;color:var(--muted);line-height:1}
+.kidc{color:var(--kid)} .dadc{color:var(--dad)} .keyc{color:var(--key)} .outc{color:var(--spy)}
+.xrow{background:#fff;border-radius:12px;padding:8px 10px;margin:8px 0;border:1px solid #d7e7e7}
+.dad .xrow{border-color:#f0cfd4}
+.xh{font-size:14px;margin-bottom:2px}
+.let{display:inline-block;min-width:26px;text-align:center;font-weight:800;font-size:18px;background:var(--ink);color:#fff;border-radius:6px;padding:0 5px}
+.xm{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.op{font-weight:800;font-size:18px;color:var(--muted);padding:0 2px}
+.xb{font-size:12px;color:var(--muted);margin-top:2px}
+.nums{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.nums span{background:#fff;border:2px solid var(--spy);color:var(--spy);font-weight:800;font-size:22px;border-radius:10px;padding:2px 10px;min-width:44px;text-align:center}
+.word{font-size:30px;font-weight:800;letter-spacing:4px;margin-top:8px}
+.brute{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0}
+.brute div{background:#fff;border-radius:6px;padding:2px 4px;font-size:12px;text-align:center;border:1px solid #d9d2ee}
+.brute div.hit{background:var(--spy);color:#fff;font-weight:800}
+.xortable{border-collapse:collapse;font-size:13px;margin:6px 0}
+.xortable td,.xortable th{border:1px solid #d7dde3;padding:2px 8px;text-align:center;background:#fff}
+/* elrejtés */
+body.hideA .secA{filter:blur(7px);user-select:none}
+body.hideB .secB{filter:blur(7px);user-select:none}
+.secA,.secB{transition:filter .2s}
+/* alsó sáv */
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:10px 12px;z-index:10}
+.bar .in{max-width:1180px;margin:0 auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.bar button{border-color:#fff}
+.bar .prog{font-weight:700;color:var(--tram)}
+.bar .grp{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.bar .toggle{background:transparent;color:#fff;border-color:#64708a;font-size:14px}
+.bar .toggle.on{background:var(--tram);color:var(--ink);border-color:var(--tram)}
+@media(max-width:860px){
+  .cols{grid-template-columns:1fr}
+  .intro{grid-template-columns:1fr}
+  .col.spy{border-top:1px solid #d9d2ee;border-bottom:1px solid #d9d2ee}
+}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>🚋 Titkos angyal a villamoson</h1>
+  <p>A kémek mindent hallanak, amit kimondunk. Ennek ellenére se tudják meg, kit húztál. Mindketten gondolunk egy titkos számot, számolunk vele egy kicsit fejben, és csak az eredményeket mondjuk ki hangosan. Ez a <b>Diffie–Hellman-kulcscsere</b>, ujjakon mutatott XOR-ral.</p>
+</div></header>
+<div class="tramline"></div>
+
+<div class="wrap">
+  <div class="intro">
+    <div class="k"><b>🧒 Bal oldal – a fiú fejében.</b> Ezt senki nem látja.</div>
+    <div class="s"><b>🕵️ Közép – a villamos.</b> Amit itt kimondunk, azt mindenki hallja, a kémek is.</div>
+    <div class="d"><b>👨 Jobb oldal – apa fejében.</b> Ezt se látja senki.</div>
+  </div>
+
+  <!-- 1 -->
+  <section class="step" data-step="1">
+    <div class="step-head"><div class="num">1</div><div><h2>Megegyezünk két nyilvános számban</h2><div class="sub">Ezt nyugodtan mondhatjuk hangosan</div></div></div>
+    <div class="cols">
+      <div class="col kid"><span class="tag">🧒 fiú</span>
+        <div class="note">Megjegyzem: <b>p = 31</b>, <b>g = 3</b>.</div>
+      </div>
+      <div class="col spy"><span class="tag">🕵️ villamos</span>
+        <div class="say">„A modulus legyen <span class="q">31</span>, a szorzó <span class="q">3</span>.”</div>
+        <div class="small">A kémek felírják. Nem baj.</div>
+      </div>
+      <div class="col dad"><span class="tag">👨 apa</span>
+        <div class="note">Megjegyzem: <b>p = 31</b>, <b>g = 3</b>.</div>
+      </div>
+    </div>
+    <div class="explain">
+      <b>Mit jelent a „mod 31”?</b> Azt a maradékot, ami a 31-gyel való osztás után marad. Fejben így megy: ha egy szám 31 vagy nagyobb, vonj ki belőle 31-et, amíg kisebb nem lesz. Például <span class="mono">81 → 50 → 19</span>. Olyan, mint egy óra, amin 31 óra van.<br>
+      <b>Miért pont 31?</b> Mert prímszám, és ez a legnagyobb szám, ami 5 ujjon még kijön (<span class="mono">11111</span>). Így minden, amit kiszámolunk, elfér egy kézen.<br>
+      <b>Miért pont 3?</b> Mert ha a 3-at újra meg újra megszorozzuk 3-mal (mod 31), az eredmény az 1-től 30-ig terjedő számok mindegyikén végigmegy, mielőtt ismétlődni kezdene. Jól kever.
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="step" data-step="2">
+    <div class="step-head"><div class="num">2</div><div><h2>Mindketten gondolunk egy titkos számra</h2><div class="sub">1 és 16 között – és SENKINEK nem mondjuk el</div></div></div>
+    <div class="cols">
+      <div class="col kid"><span class="tag">🧒 fiú</span>
+        <div class="row"><label for="a">Az én titkos számom (<b>a</b>):</label></div>
+        <div class="row" style="margin-top:6px"><input id="a" type="number" min="1" max="16" value="7"><button data-dice="a">🎲 dobj</button></div>
+        <div class="result">a = <b class="secA" id="showA"></b></div>
+      </div>
+      <div class="col spy"><span class="tag">🕵️ villamos</span>
+        <div class="say">🤐 <i>(csend)</i></div>
+        <div class="small">A kémek itt nem hallanak semmit. Számukra <b>a = ?</b> és <b>b = ?</b></div>
+      </div>
+      <div class="col dad"><span class="tag">👨 apa</span>
+        <div class="row"><label for="b">Az én titkos számom (<b>b</b>):</label></div>
+        <div class="row" style="margin-top:6px"><input id="b" type="number" min="1" max="16" value="11"><button data-dice="b">🎲 dobj</button></div>
+        <div class="result">b = <b class="secB" id="showB"></b></div>
+      </div>
+    </div>
+    <div class="explain">Tipp: ha valaki a válladon át lesi a képernyőt, a lenti sávban a 🙈 gombbal elhomályosíthatod a titkos részeket.</div>
+  </section>
+
+  <!-- 3 -->
+  <section class="step" data-step="3">
+    <div class="step-head"><div class="num">3</div><div><h2>Fejben kiszámoljuk a nyilvános számunkat</h2><div class="sub">1-ből indulunk, és annyiszor szorzunk 3-mal, amennyi a titkos számunk. Minden lépés után mod 31.</div></div></div>
+    <div class="cols">
+      <div class="col kid"><span class="tag">🧒 fiú</span>
+        <div class="note">3-mal szorzok <b class="secA" id="cntA"></b>-szor:</div>
+        <div class="chain secA" id="chainA"></div>
+        <div class="result">A nyilvános számom: <b id="resA"></b></div>
+      </div>
+      <div class="col spy"><span class="tag">🕵️ villamos</span>
+        <div class="small">Ez még fejben történik, a villamoson csend van.</div>
+        <div class="small" style="margin-top:8px">Matekos nyelven: <span class="mono">A = 3<sup>a</sup> mod 31</span>, <span class="mono">B = 3<sup>b</sup> mod 31</span>.</div>
+      </div>
+      <div class="col dad"><span class="tag">👨 apa</span>
+        <div class="note">3-mal szorzok <b class="secB" id="cntB"></b>-szer:</div>
+        <div class="chain secB" id="chainB"></div>
+        <div class="result">A nyilvános számom: <b id="resB"></b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="step" data-step="4">
+    <div class="step-head"><div class="num">4</div><div><h2>Kimondjuk hangosan a nyilvános számunkat</h2><div class="sub">Kicseréljük őket – a kémek is hallják</div></div></div>
+    <div class="cols">
+      <div class="col kid"><span class="tag">🧒 fiú</span>
+        <div class="note">Kimondom: <b id="sayA1"></b>.<br>Megjegyzem, amit apa mondott: <b id="hearB"></b>.</div>
+      </div>
+      <div class="col spy"><span class="tag">🕵️ villamos</span>
+        <div class="say">🧒 „Az én számom <span class="q" id="spyA"></span>.”</div>
+        <div class="say">👨 „Az enyém <span class="q" id="spyB"></span>.”</div>
+        <div class="small">A kémek felírják: p = 31, g = 3, A = <b id="spyA2"></b>, B = <b id="spyB2"></b>.</div>
+      </div>
+      <div class="col dad"><span class="tag">👨 apa</span>
+        <div class="note">Kimondom: <b id="sayB1"></b>.<br>Megjegyzem, amit a fiam mondott: <b id="hearA"></b>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="step" data-step="5">
+    <div class="step-head"><div class="num">5</div><div><h2>Fejben kiszámoljuk a közös titkot</h2><div class="sub">Ugyanaz a játék, csak most a MÁSIK ember számával szorzunk, és megint annyiszor, amennyi a saját titkos számunk</div></div></div>
+    <div class="cols">
+      <div class="col kid"><span class="tag">🧒 fiú</span>
+        <div class="note">Apa számával (<b id="kB"></b>) szorzok <b class="secA" id="cntA2"></b>-szor:</div>
+        <div class="chain secA" id="chainSA"></div>
+        <div class="result">Közös titok: <b class="secA" id="sA"></b></div>
+        <div class="secA" id="handSA"></div>
+      </div>
+      <div class="col spy"><span class="tag">🕵️ villamos</span>
+        <div class="say">🤐 <i>(csend)</i></div>
+        <div class="note" id="eqNote"></div>
+        <div class="small" style="margin-top:6px">A kémek tudják A-t és B-t, de az a-t és a b-t nem. Enélkül nem tudják, hányszor kellene szorozni.</div>
+      </div>
+      <div class="col dad"><span class="tag">👨 apa</span>
+        <div class="note">A fiam számával (<b id="kA"></b>) szorzok <b class="secB" id="cntB2"></b>-szer:</div>
+        <div class="chain secB" id="chainSB"></div>
+        <div class="result">Közös titok: <b class="secB" id="sB"></b></div>
+        <div class="secB" id="handSB"></div>
+      </div>
+    </div>
+    <div id="weak"></div>
+    <div class="explain">
+      <b>Miért jön ki mindkettőnknek ugyanaz?</b> Az apa száma <span class="mono">b</span> darab hármas szorzata. A fiú ezt szorozza össze <span class="mono">a</span>-szor, tehát összesen <span class="mono">a·b</span> darab hármast szorzott össze. Apa ugyanígy <span class="mono">b·a</span> darabot – ugyanannyit, csak máshogy csoportosítva. A mod 31 ezen nem változtat, mert a maradékot bármikor elvehetjük menet közben.
+      <span class="mono">(3<sup>b</sup>)<sup>a</sup> = 3<sup>a·b</sup> = (3<sup>a</sup>)<sup>b</sup></span>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="step" data-step="6">
+    <div class="step-head"><div class="num">6</div><div><h2>A fiú titkosítja a nevet, és kimondja a számokat</h2><div class="sub">betű → szám → 5 ujj → XOR a közös titokkal → új szám</div></div></div>
+    <div class="cols">
+      <div class="col kid"><span class="tag">🧒 fiú</span>
+        <label for="name">Kit húztam?</label>
+        <div class="row" style="margin-top:6px"><input id="name" type="text" value="bence" autocomplete="off"></div>
+        <div class="small" id="cleanNote"></div>
+        <label class="small" style="display:block;margin-top:6px"><input type="checkbox" id="rolling"> Haladó: minden betűnek más kulcs (lásd lent)</label>
+        <div id="encList"></div>
+      </div>
+      <div class="col spy"><span class="tag">🕵️ villamos</span>
+        <div class="say">🧒 „Ezeket a számokat mondom:”
+          <div class="nums" id="spoken"></div>
+        </div>
+        <div class="small">A kémek ezt is felírják. Csakhogy nem a betűket hallják, hanem a betűk és a titkos kulcs keverékét.</div>
+      </div>
+      <div class="col dad"><span class="tag">👨 apa</span>
+        <div class="note">Figyelek és felírom a számokat…</div>
+      </div>
+    </div>
+    <div class="explain">
+      <b>Betűből szám:</b> a = 1, b = 2, … z = 26 (az ékezeteket elhagyjuk: á → a). Ez 5 ujjon kifér: ujjanként 16, 8, 4, 2, 1.<br>
+      <b>XOR, ujjanként:</b> ha a két ujj egyforma (mindkettő fent vagy mindkettő lent) → <b>lent</b>; ha különböző → <b>fent</b>.
+      <table class="xortable mono"><tr><th>betű</th><th>kulcs</th><th>eredmény</th></tr><tr><td>lent</td><td>lent</td><td>lent</td></tr><tr><td>lent</td><td>fent</td><td>fent</td></tr><tr><td>fent</td><td>lent</td><td>fent</td></tr><tr><td>fent</td><td>fent</td><td>lent</td></tr></table>
+      Gyakorlatilag annyi történik, hogy <b>ahol a kulcsnak fent van az ujja, ott átbillentjük a betű ujját.</b><br>
+      <b>Haladó kulcs:</b> az első betűnél a kulcs a közös titok (s). Minden további betűnél a kulcsot még egyszer megszorozzuk s-sel (mod 31): s, s·s, s·s·s, … Így két egyforma betű nem ad egyforma számot.
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="step" data-step="7">
+    <div class="step-head"><div class="num">7</div><div><h2>Apa visszafejti</h2><div class="sub">Ugyanazt a XOR-t csinálja meg ugyanazzal a kulccsal – és visszajön a betű</div></div></div>
+    <div class="cols">
+      <div class="col kid"><span class="tag">🧒 fiú</span>
+        <div class="note">Várom, hogy apa kitalálja 😏</div>
+      </div>
+      <div class="col spy"><span class="tag">🕵️ villamos</span>
+        <div class="say">🤐 <i>(apa csak magában számol)</i></div>
+        <div class="small">Miért működik? Ha egy ujjat kétszer billentünk át, visszakerül oda, ahonnan indult. <span class="mono">(betű ⊕ kulcs) ⊕ kulcs = betű</span></div>
+      </div>
+      <div class="col dad"><span class="tag">👨 apa</span>
+        <label for="heard">Amit hallottam:</label>
+        <div class="row" style="margin-top:6px"><input id="heard" type="text" autocomplete="off"><button id="resetHeard" title="Az elhangzott számok visszatöltése">↺</button></div>
+        <div id="decList"></div>
+        <div class="word secB" id="decWord"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="step" data-step="8">
+    <div class="step-head"><div class="num">8</div><div><h2>Mit tud a kém?</h2><div class="sub">És őszintén: ki tudná-e találni?</div></div></div>
+    <div class="cols">
+      <div class="col kid"><span class="tag">🧒 fiú</span>
+        <div class="note">Én tudom: <b>a</b>, és így a közös titkot is.</div>
+      </div>
+      <div class="col spy"><span class="tag">🕵️ villamos</span>
+        <div class="note" id="spyKnows"></div>
+        <button id="bruteBtn" class="primary" style="margin-top:8px">🕵️ Kém mód: próbálgatás</button>
+        <div id="brute"></div>
+      </div>
+      <div class="col dad"><span class="tag">👨 apa</span>
+        <div class="note">Én tudom: <b>b</b>, és így a közös titkot is.</div>
+      </div>
+    </div>
+    <div class="explain">
+      <b>Az őszinte rész:</b> ilyen kicsi számokkal egy türelmes kém az összes lehetőséget végigpróbálhatja, hiszen csak 16 van. A trükk lényege, hogy <b>előre</b> könnyű kiszámolni (szorozgatni), <b>visszafelé</b> viszont nincs ismert gyors módszer (ez a „diszkrét logaritmus”), csak a próbálgatás. A valóságban, például amikor a telefon egy weboldalhoz csatlakozik, a 31 helyett több száz számjegyű számot használnak. Ott a próbálgatás tovább tartana, mint amióta a világegyetem létezik.
+      <br><b>Még egy apróság:</b> ha minden betűt ugyanazzal a kulccsal titkosítunk, akkor az egyforma betűkből egyforma számok lesznek (pl. „anna”). Egy okos kém ebből már sejthet valamit. Ezért jó a „haladó” kulcs a 6. lépésben.
+    </div>
+  </section>
+</div>
+
+<div class="bar"><div class="in">
+  <div class="grp">
+    <button id="prev">◂ Vissza</button>
+    <span class="prog" id="prog"></span>
+    <button id="next" class="primary" style="border-color:var(--tram)">Tovább ▸</button>
+    <button id="all">Mind</button>
+  </div>
+  <div class="grp">
+    <button class="toggle" id="hideA">🙈 fiú titka</button>
+    <button class="toggle" id="hideB">🙈 apa titka</button>
+  </div>
+</div></div>
+
+<script>
+const P = 31, G = 3, LAST = 8;
+const $ = id => document.getElementById(id);
+const state = { step: 1, heardEdited: false };
+
+const bin5 = n => n.toString(2).padStart(5, '0');
+const popcount = n => n.toString(2).split('').filter(c => c === '1').length;
+
+function hand(n, cls) {
+  const bits = [16, 8, 4, 2, 1];
+  return `<span class="hand ${cls}" title="${n} = ${bin5(n)}">` +
+    bits.map(v => `<span class="fw"><span class="f ${n & v ? 'up' : 'dn'}"></span><span class="fl">${v}</span></span>`).join('') +
+    `</span>`;
+}
+
+// 1-ből indulva 'exp'-szer szorzunk 'base'-szel, minden lépés után mod P
+function chain(base, exp) {
+  let v = 1; const steps = [];
+  for (let i = 1; i <= exp; i++) {
+    const prod = v * base, r = prod % P, q = Math.floor(prod / P);
+    steps.push({ i, prev: v, prod, r, q });
+    v = r;
+  }
+  return { v, steps };
+}
+
+function chainHTML(c, base) {
+  return c.steps.map(s => {
+    const red = s.prod >= P ? ` → <span class="r">${s.r}</span> <small>(−${s.q === 1 ? '' : s.q + '·'}31)</small>` : ` = <span class="r">${s.r}</span>`;
+    const lhs = s.prod >= P ? `${s.prev}·${base} = ${s.prod}` : `${s.prev}·${base}`;
+    return `<span class="chip"><i>${s.i}.</i>${lhs}${red}</span>`;
+  }).join('');
+}
+
+function clamp(v) { v = parseInt(v, 10); if (isNaN(v)) v = 1; return Math.min(16, Math.max(1, v)); }
+
+function clean(s) {
+  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+}
+
+function keys(s, n, rolling) {
+  const ks = []; let k = s;
+  for (let i = 0; i < n; i++) { ks.push(k); if (rolling) k = (k * s) % P; }
+  return ks;
+}
+
+function compute() {
+  const a = clamp($('a').value), b = clamp($('b').value);
+  const ca = chain(G, a), cb = chain(G, b);
+  const A = ca.v, B = cb.v;
+  const csa = chain(B, a), csb = chain(A, b);
+  return { a, b, ca, cb, A, B, csa, csb, s: csa.v, s2: csb.v };
+}
+
+function letter(m) { return (m >= 1 && m <= 26) ? String.fromCharCode(96 + m) : '?'; }
+
+function update() {
+  const d = compute();
+  const rolling = $('rolling').checked;
+
+  $('showA').textContent = d.a; $('showB').textContent = d.b;
+  $('cntA').textContent = d.a; $('cntB').textContent = d.b;
+  $('chainA').innerHTML = chainHTML(d.ca, G); $('chainB').innerHTML = chainHTML(d.cb, G);
+  $('resA').textContent = d.A; $('resB').textContent = d.B;
+
+  ['sayA1', 'hearA', 'spyA', 'spyA2', 'kA'].forEach(id => $(id).textContent = d.A);
+  ['sayB1', 'hearB', 'spyB', 'spyB2', 'kB'].forEach(id => $(id).textContent = d.B);
+
+  $('cntA2').textContent = d.a; $('cntB2').textContent = d.b;
+  $('chainSA').innerHTML = chainHTML(d.csa, d.B); $('chainSB').innerHTML = chainHTML(d.csb, d.A);
+  $('sA').textContent = d.s; $('sB').textContent = d.s2;
+  $('handSA').innerHTML = hand(d.s, 'keyc') + ` <span class="mono small">${bin5(d.s)}</span>`;
+  $('handSB').innerHTML = hand(d.s2, 'keyc') + ` <span class="mono small">${bin5(d.s2)}</span>`;
+  $('eqNote').innerHTML = d.s === d.s2
+    ? `<span class="ok">✓ Mindkettőnknek ugyanaz jött ki!</span> (De a kémek ezt nem hallották.)`
+    : `Valami elromlott 🤔`;
+  $('weak').innerHTML = popcount(d.s) <= 1
+    ? `<div class="explain"><div class="warn">⚠️ Hoppá, a közös titok most <b>${d.s}</b>, ami csak <b>egy</b> ujjat billent át. Ez nagyon gyenge kulcs, a betűk alig változnak. Válasszatok másik titkos számot!</div></div>`
+    : '';
+
+  // titkosítás
+  const raw = $('name').value, txt = clean(raw);
+  $('cleanNote').textContent = raw.trim() && txt !== raw.trim().toLowerCase() ? `Ékezetek és szóközök nélkül: „${txt}”` : '';
+  const ks = keys(d.s, txt.length, rolling);
+  const cipher = [];
+  $('encList').innerHTML = [...txt].map((ch, i) => {
+    const m = ch.charCodeAt(0) - 96, k = ks[i], c = m ^ k;
+    cipher.push(c);
+    return `<div class="xrow">
+      <div class="xh"><span class="let">${ch.toUpperCase()}</span> = <b>${m}</b> &nbsp;<span class="small">kulcs: <b class="secA">${k}</b></span></div>
+      <div class="xm">${hand(m, 'kidc')}<span class="op">⊕</span><span class="secA">${hand(k, 'keyc')}</span><span class="op">=</span>${hand(c, 'outc')}<b style="font-size:22px;color:var(--spy)">${c}</b></div>
+      <div class="xb mono">${bin5(m)} ⊕ <span class="secA">${bin5(k)}</span> = ${bin5(c)}</div>
+    </div>`;
+  }).join('') || '<div class="small" style="margin-top:8px">Írj be egy nevet!</div>';
+  $('spoken').innerHTML = cipher.map(c => `<span>${c}</span>`).join('') || '<i class="small">…</i>';
+
+  // visszafejtés
+  if (!state.heardEdited) $('heard').value = cipher.join(' ');
+  const heard = ($('heard').value.match(/\d+/g) || []).map(Number).filter(n => n <= 31);
+  const kd = keys(d.s2, heard.length, rolling);
+  let word = '';
+  $('decList').innerHTML = heard.map((c, i) => {
+    const k = kd[i], m = c ^ k, L = letter(m); word += L;
+    return `<div class="xrow">
+      <div class="xh">hallottam: <b style="color:var(--spy)">${c}</b> &nbsp;<span class="small">kulcs: <b class="secB">${k}</b></span></div>
+      <div class="xm">${hand(c, 'outc')}<span class="op">⊕</span><span class="secB">${hand(k, 'keyc')}</span><span class="op">=</span><span class="secB">${hand(m, 'dadc')}</span><b class="secB" style="font-size:20px">${m} → <span class="let">${L.toUpperCase()}</span></b></div>
+      <div class="xb mono">${bin5(c)} ⊕ <span class="secB">${bin5(k)} = ${bin5(m)}</span></div>
+    </div>`;
+  }).join('');
+  $('decWord').textContent = word ? '🎁 ' + word.toUpperCase() : '';
+
+  // kém
+  $('spyKnows').innerHTML = `A kém ezt hallotta:<br><span class="mono">p = 31, g = 3, A = ${d.A}, B = ${d.B}</span><br>és a számokat: <span class="mono">${cipher.join(', ') || '–'}</span>.<br>A titkos <b>a</b>-t, <b>b</b>-t és a közös titkot <b>nem</b> hallotta.`;
+  if ($('brute').dataset.on) renderBrute(d, cipher, rolling);
+  return d;
+}
+
+function renderBrute(d, cipher, rolling) {
+  let html = `<div class="small" style="margin-top:8px">„Hányszor kell a 3-at szorozni, hogy <b>${d.A}</b> jöjjön ki?” Próbáljuk végig:</div><div class="brute">`;
+  let v = 1, found = null;
+  for (let x = 1; x <= 16; x++) {
+    v = (v * G) % P;
+    const hit = v === d.A; if (hit && found === null) found = x;
+    html += `<div class="${hit ? 'hit' : ''}">3<sup>${x}</sup>→${v}</div>`;
+  }
+  html += `</div>`;
+  if (found !== null) {
+    const s = chain(d.B, found).v, ks = keys(s, cipher.length, rolling);
+    const w = cipher.map((c, i) => letter(c ^ ks[i])).join('');
+    html += `<div class="note">Megvan: a = <b>${found}</b>. Akkor a közös titok ${d.B}-at ${found}-szor szorozva: <b>${s}</b>.<br>Az üzenet: <b>${w.toUpperCase()}</b> 😱</div>
+    <div class="small" style="margin-top:6px">…de csak azért, mert 16 lehetőség van. Több száz jegyű számoknál ez reménytelen.</div>`;
+  }
+  $('brute').innerHTML = html;
+}
+
+// léptetés
+function showSteps() {
+  document.querySelectorAll('.step').forEach(sec => {
+    const n = +sec.dataset.step;
+    sec.classList.toggle('hidden', n > state.step);
+    sec.classList.toggle('current', n === state.step);
+  });
+  $('prog').textContent = `${state.step} / ${LAST}`;
+  $('prev').disabled = state.step <= 1;
+  $('next').disabled = state.step >= LAST;
+}
+function go(n, scroll = true) {
+  state.step = Math.max(1, Math.min(LAST, n));
+  showSteps();
+  if (scroll) {
+    const el = document.querySelector(`.step[data-step="${state.step}"]`);
+    el && el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+$('prev').onclick = () => go(state.step - 1);
+$('next').onclick = () => go(state.step + 1);
+$('all').onclick = () => go(LAST, false);
+
+// események
+['a', 'b'].forEach(id => $(id).addEventListener('input', update));
+$('a').addEventListener('change', () => { $('a').value = clamp($('a').value); update(); });
+$('b').addEventListener('change', () => { $('b').value = clamp($('b').value); update(); });
+document.querySelectorAll('[data-dice]').forEach(btn => btn.onclick = () => {
+  $(btn.dataset.dice).value = 1 + Math.floor(Math.random() * 16); update();
+});
+$('name').addEventListener('input', () => { state.heardEdited = false; update(); });
+$('rolling').addEventListener('change', update);
+$('heard').addEventListener('input', () => { state.heardEdited = true; update(); });
+$('resetHeard').onclick = () => { state.heardEdited = false; update(); };
+$('bruteBtn').onclick = () => { $('brute').dataset.on = '1'; update(); };
+['hideA', 'hideB'].forEach(id => $(id).onclick = () => {
+  document.body.classList.toggle(id); $(id).classList.toggle('on');
+});
+
+update();
+showSteps();
+</script>
+</body>
+</html>

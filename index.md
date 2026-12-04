@@ -23,9 +23,10 @@ Néha írok is.
 - [egyacs.hu](https://www.egyacs.hu) – az ácsvállalkozásom
 - [Kertitető](https://kertiteto.hu) – kerti nyeregtető-kalkulátor 3D-ben
 
-## Vándor
+## Személyi szoftver
 
-Minden vasárnap kirándulni megyek a családommal a Budai-hegységben. A [Vándor](/vandor/) app gondoskodik arról, hogy mindig járatlan utat találjunk.
+- [Vándor](/vandor/) – minden vasárnap kirándulni megyek a családommal a Budai-hegységben. A Vándor app gondoskodik arról, hogy mindig járatlan utat találjunk.
+- [Titkos angyal a villamoson](/titkos-angyal/) – Diffie–Hellman-kulcscsere fejben, okos kémgyerekeknek: hogyan súgd meg apának, kit húztál, ha a villamoson mindenki hallgatózik.
 
 ## Web3
 
