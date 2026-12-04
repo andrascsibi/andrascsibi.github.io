@@ -82,6 +82,12 @@ button.primary:hover{background:#2f3a52}
 .brute{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0}
 .brute div{background:#fff;border-radius:6px;padding:2px 4px;font-size:12px;text-align:center;border:1px solid #d9d2ee}
 .brute div.hit{background:var(--spy);color:#fff;font-weight:800}
+.pills{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0}
+.pills button{padding:4px 0;font-size:14px;border:2px solid var(--spy);color:var(--spy);background:#fff}
+.pills button.tried{background:#e9e5f3;border-color:#c9c0e0;color:#7c6fa6}
+.pills button.sel{background:var(--spy);border-color:var(--spy);color:#fff}
+.pills button.win{background:#15803d;border-color:#15803d;color:#fff}
+.guessword{font-size:22px;font-weight:800;letter-spacing:3px}
 .xortable{border-collapse:collapse;font-size:13px;margin:6px 0}
 .xortable td,.xortable th{border:1px solid #d7dde3;padding:2px 8px;text-align:center;background:#fff}
 /* elrejtés */
@@ -302,8 +308,10 @@ body.hideB .secB{filter:blur(7px);user-select:none}
       </div>
       <div class="col spy"><span class="tag">🕵️ villamos</span>
         <div class="note" id="spyKnows"></div>
-        <button id="bruteBtn" class="primary" style="margin-top:8px">🕵️ Kém mód: próbálgatás</button>
+        <button id="bruteBtn" class="primary" style="margin-top:8px">🧠 Okos kém: visszafejti a-t</button>
         <div id="brute"></div>
+        <button id="dumbBtn" class="primary" style="margin-top:8px">🐢 Buta, de türelmes kém</button>
+        <div id="dumb"></div>
       </div>
       <div class="col dad"><span class="tag">👨 apa</span>
         <div class="note">Én tudom: <b>b</b>, és így a közös titkot is.</div>
@@ -334,7 +342,7 @@ body.hideB .secB{filter:blur(7px);user-select:none}
 <script>
 const P = 31, G = 3, LAST = 8;
 const $ = id => document.getElementById(id);
-const state = { step: 1, heardEdited: false };
+const state = { step: 1, heardEdited: false, dumb: false, guess: null, tried: new Set() };
 
 const bin5 = n => n.toString(2).padStart(5, '0');
 const popcount = n => n.toString(2).split('').filter(c => c === '1').length;
@@ -385,6 +393,8 @@ function compute() {
   return { a, b, ca, cb, A, B, csa, csb, s: csa.v, s2: csb.v };
 }
 
+const sfx = n => ({ 3: 'szor', 5: 'ször', 6: 'szor', 8: 'szor' })[n] || 'szer';
+
 function letter(m) { return (m >= 1 && m <= 26) ? String.fromCharCode(96 + m) : '?'; }
 
 function update() {
@@ -409,9 +419,8 @@ function update() {
   const X = 3 ** d.a, laps = Math.floor(X / P);
   $('clockNote').innerHTML = `<b>Miért nem tudják a kémek visszaszámolni a titkos számot?</b> Mod nélkül könnyű lenne: <span class="mono secA">3<sup>${d.a}</sup> = ${X}</span>, és ebből bárki kiszámolja, hányszor szoroztunk 3-mal. De a 31 órás órán ez így néz ki: <span class="mono secA">${X} = ${laps}·31 + ${d.A}</span>. A kémek csak azt hallják, hol áll a mutató (<b>${d.A}</b>). Azt, hogy hányszor ment körbe (<b class="secA">${laps}</b>), <b>a mod elrejti</b>. Visszafelé nincs képlet, csak próbálgatás (lásd a 8. lépést).`;
 
-  const x = n => ({ 3: 'szor', 5: 'ször', 6: 'szor', 8: 'szor' })[n] || 'szer';
-  ['cntA', 'cntA2'].forEach(id => $(id + 'x').textContent = '-' + x(d.a));
-  ['cntB', 'cntB2'].forEach(id => $(id + 'x').textContent = '-' + x(d.b));
+  ['cntA', 'cntA2'].forEach(id => $(id + 'x').textContent = '-' + sfx(d.a));
+  ['cntB', 'cntB2'].forEach(id => $(id + 'x').textContent = '-' + sfx(d.b));
   $('cntA2').textContent = d.a; $('cntB2').textContent = d.b;
   $('chainSA').innerHTML = chainHTML(d.csa, d.B); $('chainSB').innerHTML = chainHTML(d.csb, d.A);
   $('sA').textContent = d.s; $('sB').textContent = d.s2;
@@ -458,7 +467,30 @@ function update() {
   // kém
   $('spyKnows').innerHTML = `A kém ezt hallotta:<br><span class="mono">p = 31, g = 3, A = ${d.A}, B = ${d.B}</span><br>és a számokat: <span class="mono">${cipher.join(', ') || '–'}</span>.<br>A titkos <b>a</b>-t, <b>b</b>-t és a közös titkot <b>nem</b> hallotta.`;
   if ($('brute').dataset.on) renderBrute(d, cipher, rolling);
+  if (state.dumb) renderDumb(d, cipher, rolling, txt);
   return d;
+}
+
+function renderDumb(d, cipher, rolling, truth) {
+  let html = `<div class="small" style="margin-top:8px">Nem számol vissza semmit, csak sorra kipróbálja, mi lenne, ha a fiú titkos száma 1, 2, 3… lenne. Kattints egy próbára!</div><div class="pills">`;
+  const tries = [];
+  for (let x = 1; x <= 10; x++) {
+    const s = chain(d.B, x).v, ks = keys(s, cipher.length, rolling);
+    const w = cipher.map((c, i) => letter(c ^ ks[i])).join('');
+    tries[x] = { s, w };
+    const win = state.tried.has(x) && w === truth && w;
+    const cls = win ? 'win' : x === state.guess ? 'sel' : state.tried.has(x) ? 'tried' : '';
+    html += `<button class="${cls}" data-guess="${x}">a = ${x}</button>`;
+  }
+  html += `</div>`;
+  const g = state.guess;
+  if (g) {
+    const t = tries[g], win = t.w === truth && t.w;
+    html += `<div class="note">Ha a = ${g}, akkor a közös titok: apa számát (${d.B}) ${g}-${sfx(g)} szorozva <b>${t.s}</b>.<br>Ezzel visszafejtve:</div>
+    <div class="guessword" style="color:${win ? '#15803d' : 'var(--spy)'}">${t.w.toUpperCase() || '–'} ${win ? '😱' : '🤔'}</div>
+    <div class="small">${win ? 'Ez értelmes szó! Megvan.' : 'Ennek nincs értelme. Próbáljunk mást!'}</div>`;
+  }
+  $('dumb').innerHTML = html;
 }
 
 function renderBrute(d, cipher, rolling) {
@@ -473,7 +505,7 @@ function renderBrute(d, cipher, rolling) {
   if (found !== null) {
     const s = chain(d.B, found).v, ks = keys(s, cipher.length, rolling);
     const w = cipher.map((c, i) => letter(c ^ ks[i])).join('');
-    html += `<div class="note">Megvan: a = <b>${found}</b>. Akkor a közös titok: apa számát (${d.B}) ${found}-${({3:'szor',5:'ször',6:'szor',8:'szor'})[found]||'szer'} szorozva: <b>${s}</b>.<br>Az üzenet: <b>${w.toUpperCase()}</b> 😱</div>
+    html += `<div class="note">Megvan: a = <b>${found}</b>. Akkor a közös titok: apa számát (${d.B}) ${found}-${sfx(found)} szorozva: <b>${s}</b>.<br>Az üzenet: <b>${w.toUpperCase()}</b> 😱</div>
     <div class="small" style="margin-top:6px">…de csak azért, mert csak 10 lehetőség van. Több száz jegyű számoknál ez reménytelen.</div>`;
   }
   $('brute').innerHTML = html;
@@ -514,6 +546,11 @@ $('rolling').addEventListener('change', update);
 $('heard').addEventListener('input', () => { state.heardEdited = true; update(); });
 $('resetHeard').onclick = () => { state.heardEdited = false; update(); };
 $('bruteBtn').onclick = () => { $('brute').dataset.on = '1'; update(); };
+$('dumbBtn').onclick = () => { state.dumb = true; update(); };
+$('dumb').addEventListener('click', e => {
+  const b = e.target.closest('[data-guess]'); if (!b) return;
+  state.guess = +b.dataset.guess; state.tried.add(state.guess); update();
+});
 ['hideA', 'hideB'].forEach(id => $(id).onclick = () => {
   document.body.classList.toggle(id); $(id).classList.toggle('on');
 });
